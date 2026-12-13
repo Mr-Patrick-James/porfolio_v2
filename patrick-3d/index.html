@@ -1,0 +1,1063 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patrick James — Digital Experience</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --orange:#ff4d00;--orange2:#ff8800;--white:#f0ede6;
+      --black:#050505;--dark:#0d0d0d;--muted:rgba(240,237,230,0.4);
+    }
+    html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-family:'Bebas Neue',sans-serif;cursor:none}
+    #bg{position:fixed;inset:0;z-index:0}
+
+    /* ── CURSOR ── */
+    #cur{width:10px;height:10px;background:var(--orange);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference}
+    #cur-r{width:36px;height:36px;border:1px solid rgba(255,77,0,.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .3s,width .3s,height .3s}
+    .cur-big #cur-r{width:60px;height:60px}
+
+    /* ── LOADER ── */
+    #loader{position:fixed;inset:0;z-index:9500;background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+    .ld-logo{font-size:clamp(1.5rem,4vw,2.5rem);letter-spacing:.3em;color:var(--muted)}
+    .ld-logo span{color:var(--orange)}
+    .ld-num{font-size:clamp(7rem,22vw,16rem);color:var(--white);line-height:1;letter-spacing:-.03em}
+    .ld-bar-wrap{width:min(360px,75vw);height:1px;background:rgba(255,255,255,.08)}
+    .ld-bar{height:100%;width:0%;background:var(--orange)}
+    .ld-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.35em;color:rgba(255,255,255,.25)}
+
+    /* ── SCROLL CONTAINER ── */
+    #sc{position:fixed;inset:0;z-index:1;overflow-y:scroll;overflow-x:hidden;scrollbar-width:none}
+    #sc::-webkit-scrollbar{display:none}
+    #sp{height:2200vh;pointer-events:none}
+
+    /* ── HUD ── */
+    #hud{position:fixed;inset:0;z-index:200;pointer-events:none;opacity:0}
+    .h-nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:1.8rem 2.5rem;pointer-events:all}
+    .h-logo{font-size:1.6rem;letter-spacing:.08em;color:var(--white)}
+    .h-logo em{color:var(--orange);font-style:normal}
+    .h-links{display:flex;gap:2rem}
+    .h-links a{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:var(--muted);text-decoration:none;transition:color .3s}
+    .h-links a:hover{color:var(--orange)}
+    .h-gh{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.18em;color:var(--black);background:var(--orange);padding:.45rem 1.1rem;text-decoration:none;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));pointer-events:all;transition:opacity .3s}
+    .h-gh:hover{opacity:.8}
+
+    /* corners */
+    .cor{position:absolute;width:20px;height:20px}
+    .cor::before,.cor::after{content:'';position:absolute;background:rgba(255,77,0,.5)}
+    .cor::before{width:100%;height:1px;top:0;left:0}
+    .cor::after{width:1px;height:100%;top:0;left:0}
+    .cor.tl{top:1.4rem;left:1.4rem}
+    .cor.tr{top:1.4rem;right:1.4rem;transform:scaleX(-1)}
+    .cor.bl{bottom:1.4rem;left:1.4rem;transform:scaleY(-1)}
+    .cor.br{bottom:1.4rem;right:1.4rem;transform:scale(-1)}
+
+    /* progress bar — left edge */
+    .h-prog{position:absolute;left:0;top:0;bottom:0;width:2px;background:rgba(255,255,255,.04)}
+    .h-prog-fill{position:absolute;top:0;left:0;width:100%;height:0%;background:linear-gradient(to bottom,var(--orange),var(--orange2))}
+
+    /* section info — bottom left */
+    .h-sec{position:absolute;bottom:2rem;left:2.5rem;display:flex;flex-direction:column;gap:.3rem}
+    .h-sec-num{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;color:var(--orange)}
+    .h-sec-name{font-size:1rem;letter-spacing:.15em;color:var(--muted)}
+
+    /* scroll hint — bottom center */
+    .h-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem}
+    .h-hint span{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.3em;color:rgba(255,255,255,.2)}
+    .h-hint-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--orange),transparent);animation:hl 2s ease infinite}
+    @keyframes hl{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+    /* coord readout — bottom right */
+    .h-coord{position:absolute;bottom:2rem;right:2.5rem;font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.12em;color:rgba(255,255,255,.18);text-align:right;line-height:1.8}
+
+    /* ── PANELS ── */
+    .panel{position:fixed;inset:0;z-index:100;pointer-events:none;opacity:0;display:flex;align-items:center;padding:0 5vw}
+
+    /* hero */
+    #p-hero{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.2rem}
+    .h-eyebrow{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.4em;color:var(--orange);display:flex;align-items:center;gap:.8rem}
+    .h-eyebrow::before,.h-eyebrow::after{content:'';flex:1;max-width:60px;height:1px;background:rgba(255,77,0,.4)}
+    .h-title{font-size:clamp(5rem,16vw,15rem);line-height:.88;letter-spacing:-.02em}
+    .h-title .s{-webkit-text-stroke:2px var(--orange);-webkit-text-fill-color:transparent}
+    .h-sub{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.18em;color:var(--muted);max-width:380px;line-height:1.9}
+    .h-scroll-cta{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:rgba(255,255,255,.25);display:flex;align-items:center;gap:1rem;margin-top:1rem}
+    .h-scroll-cta::before,.h-scroll-cta::after{content:'';width:30px;height:1px;background:rgba(255,77,0,.3)}
+
+    /* manifesto */
+    #p-manifesto{justify-content:center;align-items:center}
+    .mf-inner{max-width:900px;text-align:center}
+    .mf-quote{font-size:clamp(2.5rem,5vw,5rem);line-height:1.1;letter-spacing:-.01em;color:var(--white)}
+    .mf-quote .hi{color:var(--orange)}
+    .mf-attr{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--muted);margin-top:2rem}
+
+    /* stack */
+    #p-stack{flex-direction:column;justify-content:center;gap:3rem;padding:5vh 5vw}
+    .st-top{display:flex;flex-direction:column;gap:.8rem}
+    .st-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--orange)}
+    .st-title{font-size:clamp(4rem,10vw,10rem);line-height:.9;letter-spacing:-.02em}
+    .st-title .s{-webkit-text-stroke:2px rgba(255,255,255,.2);-webkit-text-fill-color:transparent}
+    .st-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px}
+    .st-cell{padding:1.2rem 1rem;border:1px solid rgba(255,255,255,.04);display:flex;flex-direction:column;gap:.4rem;transition:background .3s}
+    .st-cell:hover{background:rgba(255,77,0,.07)}
+    .st-cell-name{font-size:1.6rem;letter-spacing:.05em;color:var(--white);transition:color .3s}
+    .st-cell:hover .st-cell-name{color:var(--orange)}
+    .st-cell-type{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.15em;color:var(--muted)}
+    .st-cell-bar{height:1px;background:rgba(255,255,255,.08);margin-top:.5rem;position:relative;overflow:hidden}
+    .st-cell-fill{position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+    .st-cell.active .st-cell-fill{transform:scaleX(1)}
+
+    /* project panels */
+    .p-proj{flex-direction:column;justify-content:center;gap:0}
+    .p-proj.r{align-items:flex-end;text-align:right;padding-right:5vw;padding-left:12vw}
+    .p-proj.l{align-items:flex-start;text-align:left;padding-left:5vw;padding-right:12vw}
+    .pj-num{font-size:clamp(8rem,18vw,18rem);-webkit-text-stroke:1px rgba(255,77,0,.07);-webkit-text-fill-color:transparent;line-height:1;letter-spacing:-.03em;pointer-events:none;position:absolute;opacity:.5}
+    .p-proj.l .pj-num{right:3vw;bottom:5vh}
+    .p-proj.r .pj-num{left:3vw;bottom:5vh}
+    .pj-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--orange);margin-bottom:1rem}
+    .pj-title{font-size:clamp(3.5rem,9vw,9rem);line-height:.9;letter-spacing:-.01em}
+    .pj-title .s{-webkit-text-stroke:2px rgba(255,255,255,.2);-webkit-text-fill-color:transparent}
+    .pj-title .a{color:var(--orange)}
+    .pj-title .as{-webkit-text-stroke:2px var(--orange);-webkit-text-fill-color:transparent}
+    .pj-desc{font-family:'Inter',sans-serif;font-size:.8rem;line-height:1.9;color:var(--muted);margin-top:1.2rem;max-width:480px}
+    .p-proj.r .pj-desc{margin-left:auto}
+    .pj-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
+    .p-proj.r .pj-tags{justify-content:flex-end}
+    .pj-tag{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.12em;color:var(--orange);border:1px solid rgba(255,77,0,.3);padding:.2rem .55rem}
+    .pj-link{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.18em;color:var(--white);border-bottom:1px solid rgba(255,77,0,.4);padding-bottom:2px;margin-top:1.3rem;display:inline-block;text-decoration:none;transition:color .3s;pointer-events:all}
+    .pj-link:hover{color:var(--orange)}
+
+    /* stats bar */
+    .pj-stats{display:flex;gap:2rem;margin-top:1.3rem}
+    .p-proj.r .pj-stats{justify-content:flex-end}
+    .pj-stat{display:flex;flex-direction:column;gap:.2rem}
+    .pj-stat-n{font-size:2.2rem;color:var(--orange);line-height:1}
+    .pj-stat-l{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.15em;color:var(--muted)}
+
+    /* about */
+    #p-about{align-items:center;justify-content:space-between;gap:4rem;padding:0 5vw}
+    .ab-left{flex:1}
+    .ab-right{flex:1;display:flex;flex-direction:column;gap:1.5rem}
+    .ab-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--orange);margin-bottom:1rem}
+    .ab-title{font-size:clamp(3.5rem,8vw,8rem);line-height:.9;letter-spacing:-.02em}
+    .ab-title .s{-webkit-text-stroke:2px rgba(255,255,255,.18);-webkit-text-fill-color:transparent}
+    .ab-title .a{color:var(--orange)}
+    .ab-para{font-family:'Inter',sans-serif;font-size:.85rem;line-height:1.9;color:var(--muted);max-width:440px}
+    .ab-para strong{color:var(--white);font-weight:500}
+    .ab-list{display:flex;flex-direction:column;gap:.6rem;margin-top:.5rem}
+    .ab-item{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;color:var(--muted);display:flex;align-items:center;gap:.7rem}
+    .ab-item::before{content:'▸';color:var(--orange)}
+    .ab-cta{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:var(--black);background:var(--orange);padding:.8rem 1.8rem;display:inline-block;text-decoration:none;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));pointer-events:all;transition:opacity .3s;margin-top:.5rem;width:fit-content}
+    .ab-cta:hover{opacity:.8}
+
+    /* contact */
+    #p-contact{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.5rem}
+    .ct-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.35em;color:var(--orange)}
+    .ct-title{font-size:clamp(4rem,12vw,12rem);line-height:.9;letter-spacing:-.02em}
+    .ct-title .s{-webkit-text-stroke:2px var(--orange);-webkit-text-fill-color:transparent}
+    .ct-title .a{color:var(--orange)}
+    .ct-name{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.3em;color:var(--muted);margin-top:.5rem}
+    .ct-row{display:flex;gap:1rem;margin-top:1.5rem}
+    .ct-btn{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;padding:.9rem 2rem;text-decoration:none;transition:all .3s;pointer-events:all;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+    .ct-btn.primary{background:var(--orange);color:var(--black)}
+    .ct-btn.primary:hover{opacity:.8}
+    .ct-btn.outline{border:1px solid rgba(255,77,0,.4);color:var(--white)}
+    .ct-btn.outline:hover{background:rgba(255,77,0,.1)}
+    .ct-tagline{font-family:'Inter',sans-serif;font-size:.8rem;color:var(--muted);max-width:360px;line-height:1.8}
+
+    /* hobbies strip */
+    #p-hobbies{flex-direction:column;justify-content:center;gap:2rem;padding:0 5vw}
+    .hb-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--orange)}
+    .hb-title{font-size:clamp(3rem,8vw,8rem);line-height:.9;letter-spacing:-.02em}
+    .hb-title .a{color:var(--orange)}
+    .hb-list{display:flex;flex-direction:column}
+    .hb-item{display:flex;align-items:center;padding:1.5rem 0;border-bottom:1px solid rgba(255,255,255,.05);gap:1.5rem;transition:padding-left .4s}
+    .hb-item:hover{padding-left:1.5rem}
+    .hb-item:hover .hb-name{color:var(--orange)}
+    .hb-n{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;color:var(--muted);min-width:2rem}
+    .hb-name{font-size:clamp(2.5rem,5.5vw,5.5rem);color:var(--white);flex:1;transition:color .3s;letter-spacing:-.01em}
+    .hb-icon{font-size:2rem;opacity:0;transform:translateX(16px);transition:all .4s}
+    .hb-item:hover .hb-icon{opacity:1;transform:translateX(0)}
+    .hb-desc{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.1em;color:var(--muted);max-width:200px;line-height:1.6}
+
+    /* ── COUNTER CELLS ── */
+    .cnt-cell{background:rgba(255,255,255,.02);border:1px solid rgba(255,77,0,.08);padding:2.5rem 1.5rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;transition:background .3s}
+    .cnt-cell:hover{background:rgba(255,77,0,.07)}
+    .cnt-n{font-size:clamp(4rem,8vw,8rem);color:var(--white);line-height:1;letter-spacing:-.03em}
+    .cnt-plus{font-size:clamp(2rem,4vw,4rem);color:var(--orange);line-height:1;margin-top:-.5rem}
+    .cnt-l{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;color:var(--muted)}
+
+    /* ── MARQUEE WALL ── */
+    .mq-row{overflow:hidden;padding:.6rem 0;border-top:1px solid rgba(255,77,0,.08)}
+    .mq-row:last-child{border-bottom:1px solid rgba(255,77,0,.08)}
+    .mq-track{display:flex;white-space:nowrap;animation:mqL 18s linear infinite}
+    .mq-rev{animation:mqR 18s linear infinite}
+    .mq-slow{animation-duration:30s}
+    .mq-track span{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,4vw,4rem);color:var(--white);letter-spacing:.05em}
+    .mq-l .mq-track span{color:var(--white)}
+    .mq-r .mq-track span{color:var(--orange)}
+    @keyframes mqL{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    @keyframes mqR{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}
+
+    /* ── GLITCH TEXT ── */
+    .glt{position:relative;display:block;color:var(--white)}
+    .glt::before,.glt::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
+    .glt::before{color:var(--orange);animation:glB 3s infinite;clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%)}
+    .glt::after{color:#00f;animation:glA 3s infinite;clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%)}
+    @keyframes glA{0%,90%,100%{transform:translate(0)}91%{transform:translate(-3px,1px)}93%{transform:translate(3px,-1px)}95%{transform:translate(-2px,0)}}
+    @keyframes glB{0%,88%,100%{transform:translate(0)}89%{transform:translate(3px,0)}91%{transform:translate(-3px,0)}93%{transform:translate(2px,1px)}}
+
+    /* ── CONTACT BUTTONS (shared) ── */
+    .ct-btn{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;padding:.9rem 2rem;text-decoration:none;transition:all .3s;pointer-events:all;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+    .ct-btn.primary{background:var(--orange);color:var(--black)}
+    .ct-btn.primary:hover{opacity:.8}
+    .ct-btn.outline{border:1px solid rgba(255,77,0,.4);color:var(--white)}
+    .ct-btn.outline:hover{background:rgba(255,77,0,.1)}
+
+    /* effects */
+    #vignette{position:fixed;inset:0;z-index:300;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.8) 100%)}
+    #grain{position:fixed;inset:0;z-index:299;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+    #scanlines{position:fixed;inset:0;z-index:298;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px)}
+  </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div id="vignette"></div>
+<div id="grain"></div>
+<div id="scanlines"></div>
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">PJ<span>.</span></div>
+  <div class="ld-num" id="ld-num">00</div>
+  <div class="ld-bar-wrap"><div class="ld-bar" id="ld-bar"></div></div>
+  <div class="ld-label">BUILDING YOUR WORLD</div>
+</div>
+
+<!-- SCROLL -->
+<div id="sc"><div id="sp"></div></div>
+
+<!-- ══════════════════════════════════════
+     PANELS
+══════════════════════════════════════ -->
+
+<!-- 01 HERO -->
+<div class="panel" id="p-hero">
+  <div class="h-eyebrow">FULL-STACK DEVELOPER · PHILIPPINES</div>
+  <div class="h-title">
+    <div>PATRICK</div>
+    <div class="s">JAMES</div>
+  </div>
+  <div class="h-sub">PHP · C# · JAVASCRIPT · VUEJS<br/>MYSQL · ARDUINO · REST API · ESP32</div>
+  <div class="h-scroll-cta">SCROLL TO EXPLORE</div>
+</div>
+
+<!-- 02 MANIFESTO -->
+<div class="panel" id="p-manifesto">
+  <div class="mf-inner">
+    <div class="mf-quote">
+      I don't just write code.<br/>
+      I build <span class="hi">systems</span> that solve<br/>
+      real problems for real people.
+    </div>
+    <div class="mf-attr">— PATRICK JAMES V. ROMASANTA</div>
+  </div>
+</div>
+
+<!-- 03 STACK -->
+<div class="panel" id="p-stack">
+  <div class="st-top">
+    <div class="st-label">03 / TECH ARSENAL</div>
+    <div class="st-title">
+      <span>MY </span><span class="s">TOOLS</span>
+    </div>
+  </div>
+  <div class="st-grid">
+    <div class="st-cell" data-fill=".88"><div class="st-cell-name">PHP</div><div class="st-cell-type">BACKEND</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".82"><div class="st-cell-name">C#</div><div class="st-cell-type">BACKEND</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".90"><div class="st-cell-name">JAVASCRIPT</div><div class="st-cell-type">FRONTEND</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".85"><div class="st-cell-name">VUEJS</div><div class="st-cell-type">FRAMEWORK</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".95"><div class="st-cell-name">HTML/CSS</div><div class="st-cell-type">MARKUP</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".82"><div class="st-cell-name">MYSQL</div><div class="st-cell-type">DATABASE</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".78"><div class="st-cell-name">SQLITE</div><div class="st-cell-type">DATABASE</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".75"><div class="st-cell-name">ARDUINO</div><div class="st-cell-type">HARDWARE</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".72"><div class="st-cell-name">ESP32</div><div class="st-cell-type">IOT</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".80"><div class="st-cell-name">REST API</div><div class="st-cell-type">INTEGRATION</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".75"><div class="st-cell-name">WINFORMS</div><div class="st-cell-type">DESKTOP</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+    <div class="st-cell" data-fill=".85"><div class="st-cell-name">MVC</div><div class="st-cell-type">ARCHITECTURE</div><div class="st-cell-bar"><div class="st-cell-fill"></div></div></div>
+  </div>
+</div>
+
+<!-- 04 PROJECT — OSAS -->
+<div class="panel p-proj l" id="p-osas">
+  <div class="pj-num">01</div>
+  <div class="pj-label">04 / PROJECT</div>
+  <div class="pj-title">
+    <span class="s">E-OSAS</span>
+    <span class="a">WEB</span>
+    <span>SYSTEM</span>
+  </div>
+  <div class="pj-desc">Enterprise-ready platform for the Office of Student Affairs. Features role-based access control, real-time analytics with Chart.js, AI chatbot assistant, automated PDF/DOCX report generation, and full PWA support — installable on any device.</div>
+  <div class="pj-stats">
+    <div class="pj-stat"><div class="pj-stat-n">3</div><div class="pj-stat-l">ROLES</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">PWA</div><div class="pj-stat-l">ENABLED</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">AI</div><div class="pj-stat-l">CHATBOT</div></div>
+  </div>
+  <div class="pj-tags">
+    <span class="pj-tag">PHP MVC</span><span class="pj-tag">MYSQL</span><span class="pj-tag">REST API</span>
+    <span class="pj-tag">CHART.JS</span><span class="pj-tag">PWA</span><span class="pj-tag">BCRYPT</span><span class="pj-tag">PHPWORD</span>
+  </div>
+  <a href="https://github.com/Mr-Patrick-James/OSAS_WEB" target="_blank" class="pj-link">VIEW ON GITHUB ↗</a>
+</div>
+
+<!-- 05 PROJECT — CNESIS -->
+<div class="panel p-proj r" id="p-cnesis">
+  <div class="pj-num">02</div>
+  <div class="pj-label">05 / PROJECT</div>
+  <div class="pj-title">
+    <span class="s">CNESIS</span>
+    <span class="as">ENROLLMENT</span>
+    <span>SYSTEM</span>
+  </div>
+  <div class="pj-desc">Comprehensive enrollment & student information system for Colegio de Naujan. Online admissions portal, exam scheduling, PDF/Excel exports, real-time dashboard, full audit trail, and email notifications via PHPMailer.</div>
+  <div class="pj-stats">
+    <div class="pj-stat"><div class="pj-stat-n">2</div><div class="pj-stat-l">PORTALS</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">PDF</div><div class="pj-stat-l">EXPORTS</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">XLS</div><div class="pj-stat-l">EXPORTS</div></div>
+  </div>
+  <div class="pj-tags">
+    <span class="pj-tag">PHP 7.4+</span><span class="pj-tag">MYSQL</span><span class="pj-tag">BOOTSTRAP 5</span>
+    <span class="pj-tag">JSPDF</span><span class="pj-tag">SHEETJS</span><span class="pj-tag">PHPMAILER</span>
+  </div>
+  <a href="https://github.com/Mr-Patrick-James/CNESIS" target="_blank" class="pj-link">VIEW ON GITHUB ↗</a>
+</div>
+
+<!-- 06 PROJECT — FITPAY -->
+<div class="panel p-proj l" id="p-gym">
+  <div class="pj-num">03</div>
+  <div class="pj-label">06 / PROJECT</div>
+  <div class="pj-title">
+    <span class="s">FITPAY</span>
+    <span class="a">GYM</span>
+    <span>PLATFORM</span>
+  </div>
+  <div class="pj-desc">Full-featured gym management system with separate member, trainer & admin portals. GCash payment integration, OTP email verification, personalized workout plans, meal recommendations, progress tracking & real-time notifications.</div>
+  <div class="pj-stats">
+    <div class="pj-stat"><div class="pj-stat-n">3</div><div class="pj-stat-l">PORTALS</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">OTP</div><div class="pj-stat-l">VERIFY</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">₱</div><div class="pj-stat-l">GCASH</div></div>
+  </div>
+  <div class="pj-tags">
+    <span class="pj-tag">PHP 8+</span><span class="pj-tag">MYSQL</span><span class="pj-tag">PHPMAILER</span>
+    <span class="pj-tag">GCASH</span><span class="pj-tag">RBAC</span><span class="pj-tag">OTP AUTH</span>
+  </div>
+  <a href="https://github.com/Mr-Patrick-James/FIT_GYM_V2" target="_blank" class="pj-link">VIEW ON GITHUB ↗</a>
+</div>
+
+<!-- 07 PROJECT — PEACEPLOT -->
+<div class="panel p-proj r" id="p-peace">
+  <div class="pj-num">04</div>
+  <div class="pj-label">07 / PROJECT</div>
+  <div class="pj-title">
+    <span class="s">PEACE</span>
+    <span class="as">PLOT</span>
+    <span>CMS</span>
+  </div>
+  <div class="pj-desc">Digital cemetery management system for Barcenaga Holy Spirit Parish. Interactive visual lot map, full burial record CRUD, multi-layer burial support, block & section management, printable reports, and a complete system audit trail.</div>
+  <div class="pj-stats">
+    <div class="pj-stat"><div class="pj-stat-n">MAP</div><div class="pj-stat-l">VISUAL</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">LOG</div><div class="pj-stat-l">AUDIT</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">PDF</div><div class="pj-stat-l">REPORTS</div></div>
+  </div>
+  <div class="pj-tags">
+    <span class="pj-tag">PHP 8</span><span class="pj-tag">SQLITE</span><span class="pj-tag">REST API</span>
+    <span class="pj-tag">INTERACTIVE MAP</span><span class="pj-tag">AUDIT LOG</span>
+  </div>
+  <a href="https://github.com/Mr-Patrick-James/peaceplot" target="_blank" class="pj-link">VIEW ON GITHUB ↗</a>
+</div>
+
+<!-- 08 PROJECT — ECHOBOT -->
+<div class="panel p-proj l" id="p-echo">
+  <div class="pj-num">05</div>
+  <div class="pj-label">08 / PROJECT</div>
+  <div class="pj-title">
+    <span class="s">ECHO</span>
+    <span class="a">BOT</span>
+    <span>AI ROBOT</span>
+  </div>
+  <div class="pj-desc">AI-powered autonomous trash segregation robot running FOMO MobileNetV2 on ESP32-CAM via Edge Impulse. Achieves 88.4% F1 score classifying Bio/Non-Bio/Recyclable waste in real-time. 3-board WiFi system, solar powered, full web UI.</div>
+  <div class="pj-stats">
+    <div class="pj-stat"><div class="pj-stat-n">88%</div><div class="pj-stat-l">F1 SCORE</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">3</div><div class="pj-stat-l">CLASSES</div></div>
+    <div class="pj-stat"><div class="pj-stat-n">☀️</div><div class="pj-stat-l">SOLAR</div></div>
+  </div>
+  <div class="pj-tags">
+    <span class="pj-tag">ESP32-CAM</span><span class="pj-tag">EDGE IMPULSE</span><span class="pj-tag">C++</span>
+    <span class="pj-tag">AI/ML</span><span class="pj-tag">ARDUINO</span><span class="pj-tag">WIFI API</span>
+  </div>
+  <a href="https://github.com/Mr-Patrick-James/echo_bot" target="_blank" class="pj-link">VIEW ON GITHUB ↗</a>
+</div>
+
+<!-- 09 ABOUT -->
+<div class="panel" id="p-about">
+  <div class="ab-left">
+    <div class="ab-label">09 / ABOUT ME</div>
+    <div class="ab-title">
+      <div class="s">WHO</div>
+      <div>AM</div>
+      <div class="a">I?</div>
+    </div>
+  </div>
+  <div class="ab-right">
+    <div class="ab-para">
+      I'm <strong>Patrick James V. Romasanta</strong>, a Full-Stack Developer from the Philippines. I build complete digital systems — from campus platforms and gym management apps to AI-powered hardware robots.
+    </div>
+    <div class="ab-para">
+      My work spans the full stack: <strong>PHP & C# backends</strong>, <strong>Vue.js frontends</strong>, <strong>MySQL & SQLite databases</strong>, and even <strong>ESP32 IoT hardware</strong>. I care about systems that actually work in production, not just in demos.
+    </div>
+    <div class="ab-list">
+      <div class="ab-item">Currently building enterprise web systems</div>
+      <div class="ab-item">Interested in AI integration & IoT</div>
+      <div class="ab-item">Open to collaboration & freelance work</div>
+      <div class="ab-item">Based in Philippines 🇵🇭</div>
+    </div>
+    <a href="https://github.com/Mr-Patrick-James" target="_blank" class="ab-cta">VIEW GITHUB ↗</a>
+  </div>
+</div>
+
+<!-- 10 HOBBIES -->
+<div class="panel" id="p-hobbies">
+  <div class="hb-label">10 / BEYOND CODE</div>
+  <div class="hb-title">WHEN I'M <span class="a">NOT</span> CODING</div>
+  <div class="hb-list">
+    <div class="hb-item">
+      <span class="hb-n">01</span>
+      <span class="hb-name">SLEEPING</span>
+      <span class="hb-desc">The original recovery protocol</span>
+      <span class="hb-icon">💤</span>
+    </div>
+    <div class="hb-item">
+      <span class="hb-n">02</span>
+      <span class="hb-name">EATING</span>
+      <span class="hb-desc">Fueling the machine</span>
+      <span class="hb-icon">🍜</span>
+    </div>
+    <div class="hb-item">
+      <span class="hb-n">03</span>
+      <span class="hb-name">WRITING</span>
+      <span class="hb-desc">Ideas before implementation</span>
+      <span class="hb-icon">✍️</span>
+    </div>
+    <div class="hb-item">
+      <span class="hb-n">04</span>
+      <span class="hb-name">READING</span>
+      <span class="hb-desc">Always learning something new</span>
+      <span class="hb-icon">📖</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CINEMATIC TRANSITION OVERLAYS ══ -->
+<!-- WIPE — full screen orange sweep -->
+<div id="wipe" style="position:fixed;inset:0;z-index:500;pointer-events:none;background:var(--orange);transform:scaleX(0);transform-origin:left"></div>
+<!-- FLASH -->
+<div id="flash" style="position:fixed;inset:0;z-index:499;pointer-events:none;background:#fff;opacity:0"></div>
+<!-- GLITCH LINES -->
+<div id="glitch-wrap" style="position:fixed;inset:0;z-index:498;pointer-events:none;opacity:0;overflow:hidden"></div>
+
+<!-- 11 CONTACT -->
+<div class="panel" id="p-contact">
+  <div class="ct-label">11 / GET IN TOUCH</div>
+  <div class="ct-title">
+    <div class="s">LET'S</div>
+    <div class="a">BUILD.</div>
+  </div>
+  <div class="ct-tagline">Looking for a developer who ships complete, production-ready systems? Let's talk.</div>
+  <div class="ct-name">PATRICK JAMES V. ROMASANTA</div>
+  <div class="ct-row">
+    <a href="https://github.com/Mr-Patrick-James" target="_blank" class="ct-btn primary">GITHUB ↗</a>
+    <a href="https://github.com/Mr-Patrick-James?tab=repositories" target="_blank" class="ct-btn outline">ALL PROJECTS ↗</a>
+  </div>
+</div>
+
+<!-- 12 NUMBERS — COUNTER SECTION -->
+<div class="panel" id="p-numbers" style="flex-direction:column;align-items:center;justify-content:center;gap:0">
+  <div style="font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.35em;color:var(--orange);margin-bottom:3rem">12 / BY THE NUMBERS</div>
+  <div id="counters" style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:100%;max-width:900px">
+    <div class="cnt-cell">
+      <div class="cnt-n" data-target="5">0</div>
+      <div class="cnt-plus">+</div>
+      <div class="cnt-l">PROJECTS</div>
+    </div>
+    <div class="cnt-cell">
+      <div class="cnt-n" data-target="12">0</div>
+      <div class="cnt-plus">+</div>
+      <div class="cnt-l">TECHNOLOGIES</div>
+    </div>
+    <div class="cnt-cell">
+      <div class="cnt-n" data-target="88">0</div>
+      <div class="cnt-plus">%</div>
+      <div class="cnt-l">AI ACCURACY</div>
+    </div>
+    <div class="cnt-cell">
+      <div class="cnt-n" data-target="3">0</div>
+      <div class="cnt-plus">+</div>
+      <div class="cnt-l">ENTERPRISE SYSTEMS</div>
+    </div>
+  </div>
+</div>
+
+<!-- 13 MARQUEE WALL -->
+<div class="panel" id="p-marquee-wall" style="flex-direction:column;justify-content:center;gap:0;overflow:hidden;padding:0">
+  <div class="mq-row mq-l"><div class="mq-track"><span>PATRICK JAMES &nbsp;★&nbsp; FULL-STACK &nbsp;★&nbsp; PHP &nbsp;★&nbsp; C# &nbsp;★&nbsp; VUEJS &nbsp;★&nbsp; MYSQL &nbsp;★&nbsp; ESP32 &nbsp;★&nbsp; AI ROBOT &nbsp;★&nbsp; </span><span>PATRICK JAMES &nbsp;★&nbsp; FULL-STACK &nbsp;★&nbsp; PHP &nbsp;★&nbsp; C# &nbsp;★&nbsp; VUEJS &nbsp;★&nbsp; MYSQL &nbsp;★&nbsp; ESP32 &nbsp;★&nbsp; AI ROBOT &nbsp;★&nbsp; </span></div></div>
+  <div class="mq-row mq-r"><div class="mq-track mq-rev"><span>E-OSAS &nbsp;◆&nbsp; CNESIS &nbsp;◆&nbsp; FITPAY &nbsp;◆&nbsp; PEACEPLOT &nbsp;◆&nbsp; ECHOBOT &nbsp;◆&nbsp; OPEN SOURCE &nbsp;◆&nbsp; </span><span>E-OSAS &nbsp;◆&nbsp; CNESIS &nbsp;◆&nbsp; FITPAY &nbsp;◆&nbsp; PEACEPLOT &nbsp;◆&nbsp; ECHOBOT &nbsp;◆&nbsp; OPEN SOURCE &nbsp;◆&nbsp; </span></div></div>
+  <div class="mq-row mq-l" style="opacity:.4"><div class="mq-track mq-slow"><span>BUILD &nbsp;·&nbsp; SHIP &nbsp;·&nbsp; ITERATE &nbsp;·&nbsp; DEPLOY &nbsp;·&nbsp; SCALE &nbsp;·&nbsp; REPEAT &nbsp;·&nbsp; </span><span>BUILD &nbsp;·&nbsp; SHIP &nbsp;·&nbsp; ITERATE &nbsp;·&nbsp; DEPLOY &nbsp;·&nbsp; SCALE &nbsp;·&nbsp; REPEAT &nbsp;·&nbsp; </span></div></div>
+  <div class="mq-row mq-r" style="opacity:.25"><div class="mq-track mq-rev mq-slow"><span>PHILIPPINES &nbsp;◇&nbsp; DEVELOPER &nbsp;◇&nbsp; SYSTEMS THINKER &nbsp;◇&nbsp; HARDWARE HACKER &nbsp;◇&nbsp; </span><span>PHILIPPINES &nbsp;◇&nbsp; DEVELOPER &nbsp;◇&nbsp; SYSTEMS THINKER &nbsp;◇&nbsp; HARDWARE HACKER &nbsp;◇&nbsp; </span></div></div>
+</div>
+
+<!-- 14 SPLIT SCREEN TRANSITION -->
+<div class="panel" id="p-split" style="flex-direction:column;align-items:center;justify-content:center;padding:0;overflow:hidden">
+  <div id="split-left" style="position:absolute;left:0;top:0;width:50%;height:100%;background:var(--orange);display:flex;align-items:center;justify-content:center;transform:translateX(-100%)">
+    <div style="font-size:clamp(4rem,10vw,10rem);color:var(--black);letter-spacing:-.02em;text-align:center;line-height:.9">
+      <div>LET'S</div><div>WORK</div>
+    </div>
+  </div>
+  <div id="split-right" style="position:absolute;right:0;top:0;width:50%;height:100%;background:var(--black);border-left:2px solid var(--orange);display:flex;align-items:center;justify-content:center;transform:translateX(100%)">
+    <div style="font-size:clamp(4rem,10vw,10rem);color:var(--white);letter-spacing:-.02em;text-align:center;line-height:.9">
+      <div style="-webkit-text-stroke:2px var(--orange);-webkit-text-fill-color:transparent">TOGETHER</div>
+      <div style="font-family:'Space Mono',monospace;font-size:clamp(.5rem,1.2vw,1rem);letter-spacing:.3em;color:var(--orange);margin-top:1rem">MR-PATRICK-JAMES</div>
+    </div>
+  </div>
+</div>
+
+<!-- 15 CLIP PATH REVEAL -->
+<div class="panel" id="p-clip" style="flex-direction:column;align-items:center;justify-content:center;overflow:hidden">
+  <div id="clip-bg" style="position:absolute;inset:0;background:var(--orange);clip-path:circle(0% at 50% 50%)"></div>
+  <div id="clip-text" style="position:relative;z-index:2;text-align:center;opacity:0">
+    <div style="font-size:clamp(4rem,13vw,13rem);color:var(--black);line-height:.88;letter-spacing:-.03em">
+      <div>PATRICK</div>
+      <div>JAMES</div>
+    </div>
+    <div style="font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.35em;color:rgba(0,0,0,.6);margin-top:1.5rem">FULL-STACK DEVELOPER · PHILIPPINES</div>
+  </div>
+</div>
+
+<!-- 16 GLITCH FINALE -->
+<div class="panel" id="p-glitch" style="flex-direction:column;align-items:center;justify-content:center;text-align:center">
+  <div id="glitch-title" style="font-size:clamp(5rem,16vw,16rem);line-height:.88;letter-spacing:-.03em;position:relative">
+    <div class="glt" data-text="HIRE">HIRE</div>
+    <div class="glt" style="color:var(--orange)" data-text="ME.">ME.</div>
+  </div>
+  <div id="glitch-sub" style="font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.3em;color:var(--muted);margin-top:2rem;opacity:0">
+    PATRICK JAMES V. ROMASANTA
+  </div>
+  <div id="glitch-btns" style="display:flex;gap:1rem;margin-top:2.5rem;opacity:0">
+    <a href="https://github.com/Mr-Patrick-James" target="_blank" class="ct-btn primary" style="pointer-events:all">GITHUB ↗</a>
+    <a href="https://github.com/Mr-Patrick-James?tab=repositories" target="_blank" class="ct-btn outline" style="pointer-events:all">ALL REPOS ↗</a>
+  </div>
+  <!-- SCANLINE GLITCH EFFECT -->
+  <div id="g-glitch-lines" style="position:absolute;inset:0;pointer-events:none;z-index:-1"></div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="cor tl"></div><div class="cor tr"></div>
+  <div class="cor bl"></div><div class="cor br"></div>
+  <div class="h-nav">
+    <div class="h-logo">PJ<em>.</em></div>
+    <div class="h-links">
+      <a href="#" onclick="scrollTo(0,0)">HOME</a>
+      <a href="#">WORK</a>
+      <a href="#">ABOUT</a>
+    </div>
+    <a href="https://github.com/Mr-Patrick-James" target="_blank" class="h-gh">GITHUB ↗</a>
+  </div>
+  <div class="h-prog"><div class="h-prog-fill" id="h-prog-fill"></div></div>
+  <div class="h-sec">
+    <div class="h-sec-num" id="h-sec-num">01</div>
+    <div class="h-sec-name" id="h-sec-name">INTRO</div>
+  </div>
+  <div class="h-hint">
+    <span>SCROLL</span>
+    <div class="h-hint-line"></div>
+  </div>
+  <div class="h-coord" id="h-coord">
+    X 00.00<br/>Y 00.00<br/>Z 30.00
+  </div>
+</div>
+
+<!-- LIBS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<script>
+/* ═══════════════════════════════════════
+   CURSOR
+═══════════════════════════════════════ */
+const $cur = document.getElementById('cur');
+const $ring = document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  gsap.to($cur,{x:mx,y:my,duration:.08});
+});
+(function loop(){
+  rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+  gsap.set($ring,{x:rx,y:ry});
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,.hb-item,.st-cell').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('cur-big'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-big'));
+});
+
+/* ═══════════════════════════════════════
+   THREE.JS
+═══════════════════════════════════════ */
+const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('bg'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x050505,1);
+
+const scene  = new THREE.Scene();
+scene.fog    = new THREE.FogExp2(0x050505,0.012);
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,800);
+camera.position.set(0,0,30);
+
+/* lights */
+scene.add(new THREE.AmbientLight(0xffffff,.25));
+const oL=new THREE.PointLight(0xff4d00,6,120); oL.position.set(0,15,0); scene.add(oL);
+const bL=new THREE.PointLight(0x0033ff,2.5,150); bL.position.set(-30,-10,-60); scene.add(bL);
+const wL=new THREE.DirectionalLight(0xffffff,.8); wL.position.set(10,20,10); scene.add(wL);
+
+/* particles */
+const PC=4000, PP=new Float32Array(PC*3), PC2=new Float32Array(PC*3);
+for(let i=0;i<PC;i++){
+  PP[i*3]=(Math.random()-.5)*350; PP[i*3+1]=(Math.random()-.5)*350; PP[i*3+2]=(Math.random()-.5)*350;
+  const o=Math.random()>.55; PC2[i*3]=o?1:.2; PC2[i*3+1]=o?.3:.3; PC2[i*3+2]=o?0:1;
+}
+const pGeo=new THREE.BufferGeometry();
+pGeo.setAttribute('position',new THREE.BufferAttribute(PP,3));
+pGeo.setAttribute('color',new THREE.BufferAttribute(PC2,3));
+const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.3,vertexColors:true,transparent:true,opacity:.9}));
+scene.add(pts);
+
+/* tunnel rings */
+const rings=[];
+for(let i=0;i<35;i++){
+  const r=new THREE.Mesh(
+    new THREE.TorusGeometry(10+i*.2,.045,8,80),
+    new THREE.MeshBasicMaterial({color:0xff4d00,wireframe:true,transparent:true,opacity:Math.max(.03,.14-i*.003)})
+  );
+  r.position.z=-i*18; r.rotation.x=Math.PI/2;
+  scene.add(r); rings.push(r);
+}
+
+/* grid */
+const gridMesh=new THREE.Mesh(
+  new THREE.PlaneGeometry(400,400,60,60),
+  new THREE.MeshBasicMaterial({color:0xff4d00,wireframe:true,transparent:true,opacity:.025})
+);
+gridMesh.rotation.x=-Math.PI/2; gridMesh.position.y=-20; scene.add(gridMesh);
+
+/* hero shape */
+const hero=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(5,1),
+  new THREE.MeshStandardMaterial({color:0xff4d00,metalness:.95,roughness:.05,emissive:0xff2200,emissiveIntensity:.35})
+);
+hero.position.set(0,0,8); scene.add(hero);
+
+/* project meshes — unique shape per project */
+const pShapes=[
+  new THREE.OctahedronGeometry(2.5,0),   // OSAS
+  new THREE.BoxGeometry(3.5,3.5,3.5),     // CNESIS
+  new THREE.TetrahedronGeometry(3,0),     // GYM
+  new THREE.DodecahedronGeometry(2.5,0),  // PEACEPLOT
+  new THREE.IcosahedronGeometry(2.5,0),   // ECHOBOT
+];
+const pZpos=[-80,-150,-220,-290,-360];
+const pXpos=[-16,16,-14,18,-15];
+const pYpos=[5,-4,6,-3,4];
+const pMeshes=[];
+pShapes.forEach((geo,i)=>{
+  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+    color:0xff4d00,metalness:.92,roughness:.08,
+    emissive:0xff3300,emissiveIntensity:.4,
+    wireframe:i===0||i===4
+  }));
+  m.position.set(pXpos[i],pYpos[i],pZpos[i]);
+  m.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,0);
+  scene.add(m); pMeshes.push(m);
+});
+
+/* satellite orbs around each project mesh */
+pMeshes.forEach((pm,pi)=>{
+  for(let j=0;j<3;j++){
+    const orb=new THREE.Mesh(
+      new THREE.SphereGeometry(.3,8,8),
+      new THREE.MeshBasicMaterial({color:0xff8800})
+    );
+    orb.userData={parent:pm,angle:j*(Math.PI*2/3),radius:4+j,speed:.5+j*.2};
+    scene.add(orb);
+  }
+});
+
+/* connection lines */
+for(let i=0;i<pMeshes.length-1;i++){
+  const pts2=[pMeshes[i].position.clone(),pMeshes[i+1].position.clone()];
+  scene.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts2),
+    new THREE.LineBasicMaterial({color:0xff4d00,transparent:true,opacity:.12})
+  ));
+}
+
+/* torus knot — contact end */
+const knot=new THREE.Mesh(
+  new THREE.TorusKnotGeometry(6,1.4,160,20),
+  new THREE.MeshStandardMaterial({color:0xff4d00,metalness:.95,roughness:.05,emissive:0xff2200,emissiveIntensity:.5})
+);
+knot.position.set(0,0,-500); scene.add(knot);
+
+/* floating debris */
+for(let i=0;i<40;i++){
+  const s=.1+Math.random()*.4;
+  const deb=new THREE.Mesh(
+    new THREE.TetrahedronGeometry(s,0),
+    new THREE.MeshBasicMaterial({color:0xff4d00,wireframe:true,transparent:true,opacity:.3})
+  );
+  deb.position.set((Math.random()-.5)*60,(Math.random()-.5)*30,-50-Math.random()*450);
+  deb.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,0);
+  deb.userData.rotSpd={x:Math.random()*.02,y:Math.random()*.02};
+  scene.add(deb);
+}
+
+/* ═══════════════════════════════════════
+   PANELS CONFIG
+═══════════════════════════════════════ */
+// scroll 0→1 maps to camera z: 30 → -520
+const PANELS=[
+  {id:'p-hero',      s:0,    e:.05,  num:'01',name:'INTRO'},
+  {id:'p-manifesto', s:.06,  e:.11,  num:'02',name:'MANIFESTO'},
+  {id:'p-stack',     s:.12,  e:.18,  num:'03',name:'STACK'},
+  {id:'p-osas',      s:.19,  e:.25,  num:'04',name:'E-OSAS'},
+  {id:'p-cnesis',    s:.26,  e:.32,  num:'05',name:'CNESIS'},
+  {id:'p-gym',       s:.33,  e:.39,  num:'06',name:'FITPAY'},
+  {id:'p-peace',     s:.40,  e:.46,  num:'07',name:'PEACEPLOT'},
+  {id:'p-echo',      s:.47,  e:.53,  num:'08',name:'ECHOBOT'},
+  {id:'p-about',     s:.54,  e:.60,  num:'09',name:'ABOUT'},
+  {id:'p-hobbies',   s:.61,  e:.66,  num:'10',name:'HOBBIES'},
+  {id:'p-contact',   s:.67,  e:.72,  num:'11',name:'CONTACT'},
+  {id:'p-numbers',   s:.73,  e:.79,  num:'12',name:'NUMBERS'},
+  {id:'p-marquee-wall',s:.80,e:.85,  num:'13',name:'MARQUEE'},
+  {id:'p-split',     s:.86,  e:.90,  num:'14',name:'SPLIT'},
+  {id:'p-clip',      s:.91,  e:.95,  num:'15',name:'REVEAL'},
+  {id:'p-glitch',    s:.96,  e:1.0,  num:'16',name:'FINALE'},
+];
+
+/* ═══════════════════════════════════════
+   SCROLL
+═══════════════════════════════════════ */
+const $sc=document.getElementById('sc');
+const $pf=document.getElementById('h-prog-fill');
+const $sn=document.getElementById('h-sec-num');
+const $snm=document.getElementById('h-sec-name');
+const $coord=document.getElementById('h-coord');
+const $hint=document.querySelector('.h-hint');
+let SP=0, mouseNX=0, mouseNY=0;
+
+function lerp01(v,s,e){return v<=s?0:v>=e?1:(v-s)/(e-s)}
+function panelOp(p,s,e){
+  const fi=.025, fo=.025;
+  return Math.min(lerp01(p,s,s+fi),1-lerp01(p,e-fo,e));
+}
+
+$sc.addEventListener('scroll',()=>{
+  const max=$sc.scrollHeight-$sc.clientHeight;
+  SP=$sc.scrollTop/max;
+  $pf.style.height=(SP*100)+'%';
+
+  // hide scroll hint after first scroll
+  if(SP>.01) gsap.to($hint,{opacity:0,duration:.5});
+
+  PANELS.forEach(pan=>{
+    const op=Math.max(0,Math.min(1,panelOp(SP,pan.s,pan.e)));
+    document.getElementById(pan.id).style.opacity=op;
+    if(op>.5){$sn.textContent=pan.num; $snm.textContent=pan.name;}
+  });
+
+  // activate stack bars
+  const stackOp=panelOp(SP,.18,.27);
+  if(stackOp>.3){
+    document.querySelectorAll('.st-cell').forEach((c,i)=>{
+      setTimeout(()=>{
+        c.classList.add('active');
+        c.querySelector('.st-cell-fill').style.transform=`scaleX(${c.dataset.fill})`;
+      },i*60);
+    });
+  }
+});
+
+document.addEventListener('mousemove',e=>{
+  mouseNX=(e.clientX/innerWidth-.5)*2;
+  mouseNY=(e.clientY/innerHeight-.5)*2;
+});
+
+/* ═══════════════════════════════════════
+   RENDER LOOP
+═══════════════════════════════════════ */
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  const p=SP;
+
+  // camera travel z: 30 → -700 (extended for new sections)
+  const tZ=30-p*730;
+  const tX=Math.sin(p*Math.PI*5)*8+mouseNX*3;
+  const tY=Math.cos(p*Math.PI*3.5)*3-mouseNY*2.5;
+
+  camera.position.x+=(tX-camera.position.x)*.05;
+  camera.position.y+=(tY-camera.position.y)*.05;
+  camera.position.z+=(tZ-camera.position.z)*.055;
+  camera.lookAt(camera.position.x*.35,camera.position.y*.35,camera.position.z-30);
+
+  // coord HUD
+  $coord.textContent=`X ${camera.position.x.toFixed(2)}\nY ${camera.position.y.toFixed(2)}\nZ ${camera.position.z.toFixed(1)}`;
+
+  // particles
+  pts.rotation.y=t*.02; pts.rotation.x=t*.008;
+
+  // rings
+  rings.forEach((r,i)=>r.rotation.z=t*.07+i*.22);
+
+  // project meshes + satellites
+  pMeshes.forEach((m,i)=>{
+    m.rotation.x+=.006+i*.001; m.rotation.y+=.008+i*.001;
+    m.position.y=pYpos[i]+Math.sin(t*.7+i)*.7;
+  });
+  scene.children.forEach(obj=>{
+    if(obj.userData.parent){
+      obj.userData.angle+=obj.userData.speed*.016;
+      obj.position.set(
+        obj.userData.parent.position.x+Math.cos(obj.userData.angle)*obj.userData.radius,
+        obj.userData.parent.position.y+Math.sin(obj.userData.angle*.7)*.8,
+        obj.userData.parent.position.z+Math.sin(obj.userData.angle)*obj.userData.radius
+      );
+    }
+    if(obj.userData.rotSpd){
+      obj.rotation.x+=obj.userData.rotSpd.x;
+      obj.rotation.y+=obj.userData.rotSpd.y;
+    }
+  });
+
+  // hero
+  hero.rotation.x=t*.28; hero.rotation.y=t*.45;
+  const hs=1+Math.sin(t*1.8)*.04; hero.scale.set(hs,hs,hs);
+
+  // knot
+  knot.rotation.x=t*.15; knot.rotation.y=t*.22;
+
+  // lights
+  oL.position.x=Math.sin(t*.45)*30; oL.position.z=Math.cos(t*.45)*30+camera.position.z; oL.position.y=Math.sin(t*.3)*15;
+  bL.position.x=Math.cos(t*.3)*40; bL.position.z=Math.sin(t*.3)*40+camera.position.z-80;
+
+  gridMesh.position.z=camera.position.z;
+  renderer.render(scene,camera);
+}
+animate();
+
+/* ═══════════════════════════════════════
+   CINEMATIC END SEQUENCE — GSAP
+═══════════════════════════════════════ */
+
+/* ── SECTION 12: COUNTERS ── */
+let countersAnimated = false;
+function animateCounters(){
+  if(countersAnimated) return;
+  countersAnimated = true;
+  document.querySelectorAll('.cnt-n').forEach(el=>{
+    const target = +el.dataset.target;
+    gsap.to({val:0},{
+      val:target, duration:2.2, ease:'power3.out',
+      onUpdate:function(){ el.textContent = Math.floor(this.targets()[0].val); }
+    });
+  });
+  // stagger cells in
+  gsap.from('.cnt-cell',{y:60,opacity:0,duration:.8,stagger:.12,ease:'power3.out'});
+}
+
+/* ── SECTION 13: MARQUEE WALL ── */
+let marqueeAnimated = false;
+function animateMarquee(){
+  if(marqueeAnimated) return;
+  marqueeAnimated = true;
+  gsap.from('.mq-row',{
+    scaleX:0, transformOrigin:'left center',
+    duration:.8, stagger:.15, ease:'power4.out'
+  });
+}
+
+/* ── SECTION 14: SPLIT SCREEN ── */
+let splitAnimated = false;
+function animateSplit(){
+  if(splitAnimated) return;
+  splitAnimated = true;
+  const tl = gsap.timeline();
+  tl.to('#split-left',{x:0, duration:.7, ease:'power4.out'})
+    .to('#split-right',{x:0, duration:.7, ease:'power4.out'},'<.1')
+    .from('#split-left > div > div',{yPercent:110, duration:.6, stagger:.1, ease:'power4.out'},'<.3')
+    .from('#split-right > div > div',{yPercent:110, duration:.6, stagger:.1, ease:'power4.out'},'<');
+}
+function resetSplit(){
+  gsap.to('#split-left',{x:'-100%', duration:.5, ease:'power3.in'});
+  gsap.to('#split-right',{x:'100%', duration:.5, ease:'power3.in'});
+  splitAnimated = false;
+}
+
+/* ── SECTION 15: CLIP PATH CIRCLE REVEAL ── */
+let clipAnimated = false;
+function animateClip(){
+  if(clipAnimated) return;
+  clipAnimated = true;
+  const tl = gsap.timeline();
+  tl.to('#clip-bg',{
+    clipPath:'circle(75% at 50% 50%)',
+    duration:1.2, ease:'power4.inOut'
+  })
+  .to('#clip-text',{opacity:1, duration:.6, ease:'power3.out'},'<.5')
+  .from('#clip-text > div > div',{yPercent:120, duration:.8, stagger:.12, ease:'power4.out'},'<.1');
+}
+function resetClip(){
+  gsap.to('#clip-bg',{clipPath:'circle(0% at 50% 50%)', duration:.5, ease:'power3.in'});
+  gsap.set('#clip-text',{opacity:0});
+  clipAnimated = false;
+}
+
+/* ── SECTION 16: GLITCH FINALE ── */
+let glitchAnimated = false;
+function animateGlitch(){
+  if(glitchAnimated) return;
+  glitchAnimated = true;
+
+  // Screen flash
+  gsap.to('#flash',{opacity:.6, duration:.05, yoyo:true, repeat:3, ease:'none'});
+
+  // Glitch title slam in
+  const tl = gsap.timeline({delay:.15});
+  tl.from('.glt',{
+    yPercent:110, duration:.7, stagger:.12, ease:'power4.out'
+  })
+  .to('#glitch-sub',{opacity:1, y:0, duration:.6, ease:'power3.out'},'<.4')
+  .to('#glitch-btns',{opacity:1, y:0, duration:.6, ease:'power3.out'},'<.2')
+  // Orange wipe across the whole screen then back
+  .to('#wipe',{scaleX:1, duration:.35, ease:'power3.in', transformOrigin:'left'},'<.5')
+  .to('#wipe',{scaleX:0, duration:.35, ease:'power3.out', transformOrigin:'right'},'>-.05')
+  // Glitch lines burst
+  .call(()=>glitchBurst(), null, '<.1');
+
+  // Pulse the glitch text colors
+  gsap.to('.glt',{
+    color:()=>Math.random()>.5?'#ff4d00':'#f0ede6',
+    duration:.08, repeat:8, yoyo:true, stagger:.05, delay:.6
+  });
+
+  // 3D — knot explodes toward camera
+  gsap.to(knot.position,{z: camera.position.z + 10, duration:1.5, ease:'power4.in', delay:.3});
+  gsap.to(knot.scale,{x:3, y:3, z:3, duration:1.5, ease:'power4.in', delay:.3});
+  gsap.to(knot.material,{emissiveIntensity:2, duration:.8, delay:.8});
+}
+
+function glitchBurst(){
+  const wrap = document.getElementById('glitch-wrap');
+  wrap.innerHTML = '';
+  gsap.set(wrap, {opacity:1});
+  for(let i=0;i<12;i++){
+    const line = document.createElement('div');
+    const h = 2 + Math.random()*8;
+    const y = Math.random()*100;
+    const w = 30+Math.random()*70;
+    const x = Math.random()*(100-w);
+    line.style.cssText=`position:absolute;top:${y}%;left:${x}%;width:${w}%;height:${h}px;background:var(--orange);opacity:${.3+Math.random()*.7}`;
+    wrap.appendChild(line);
+    gsap.to(line,{
+      x: (Math.random()-.5)*200,
+      opacity:0,
+      duration:.3+Math.random()*.4,
+      ease:'power2.out',
+      delay: Math.random()*.3,
+      onComplete:()=>line.remove()
+    });
+  }
+  setTimeout(()=>gsap.set(wrap,{opacity:0}), 800);
+}
+
+/* ── SCROLL-TRIGGERED CINEMATIC FIRING ── */
+const cinematicHandlers = {
+  'p-numbers':   animateCounters,
+  'p-marquee-wall': animateMarquee,
+  'p-split':     animateSplit,
+  'p-clip':      animateClip,
+  'p-glitch':    animateGlitch,
+};
+const cinematicResets = {
+  'p-split': resetSplit,
+  'p-clip':  resetClip,
+};
+
+// Hook into existing scroll listener
+const _origScroll = $sc.onscroll;
+$sc.addEventListener('scroll', ()=>{
+  PANELS.forEach(pan=>{
+    const op = Math.max(0,Math.min(1,panelOp(SP,pan.s,pan.e)));
+    if(op > .3 && cinematicHandlers[pan.id]) cinematicHandlers[pan.id]();
+    if(op < .05 && cinematicResets[pan.id])  cinematicResets[pan.id]();
+  });
+});
+
+// Camera travel extend for new sections — 30 → -700
+// Override existing targetZ in render loop is not possible directly,
+// so we patch the SP-to-Z calculation by extending range
+// This is handled via the existing animate() which uses SP*550
+// We update the multiplier:
+const CAM_RANGE = 700; // was 550 implicitly via pZpos max -500
+window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+/* ═══════════════════════════════════════
+   LOADER
+═══════════════════════════════════════ */
+const $ldN=document.getElementById('ld-num');
+const $ldB=document.getElementById('ld-bar');
+const $loader=document.getElementById('loader');
+const $hud=document.getElementById('hud');
+let cnt=0;
+const iv=setInterval(()=>{
+  cnt+=Math.floor(Math.random()*6)+2;
+  if(cnt>=100){
+    cnt=100; clearInterval(iv);
+    setTimeout(()=>{
+      gsap.to($loader,{yPercent:-100,duration:.85,ease:'power4.inOut',onComplete:()=>{
+        $loader.style.display='none';
+        gsap.to($hud,{opacity:1,duration:.7});
+        gsap.to('#p-hero',{opacity:1,duration:.001}); // force first panel visible
+        // stagger hero text in
+        gsap.from('.h-eyebrow',{opacity:0,y:20,duration:.7,delay:.3,ease:'power3.out'});
+        gsap.from('.h-title > div',{yPercent:110,duration:1,delay:.5,stagger:.15,ease:'power4.out'});
+        gsap.from('.h-sub',{opacity:0,y:30,duration:.8,delay:.9,ease:'power3.out'});
+        gsap.from('.h-scroll-cta',{opacity:0,duration:.6,delay:1.4});
+      }});
+    },250);
+  }
+  $ldN.textContent=String(cnt).padStart(2,'0');
+  $ldB.style.width=cnt+'%';
+},45);
+</script>
+</body>
+</html>
